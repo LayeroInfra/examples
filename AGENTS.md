@@ -1,82 +1,78 @@
 <!-- layero:start -->
-## Deploying with Layero
+## Layero
 
-This repository holds four minimal examples that deploy to Layero
-(https://layero.ru). To ship any of them:
+This project deploys to Layero (https://layero.ru) — hosting with build servers
+in Russia. Full agent skill: https://github.com/LayeroInfra/layero-agents
+(`npx skills add LayeroInfra/layero-agents`, Claude Code:
+`claude plugin marketplace add LayeroInfra/layero-agents && claude plugin install layero@layero`).
+Docs for agents: https://docs.layero.ru/agents/
+
+### Three paths — pick by situation
+
+1. **Repository connected** (GitHub, GitVerse, GitLab, GitFlic, SourceCraft) —
+   push to a branch = preview, push to `main` = production. Connect one with
+   `npx layero@latest projects create --repo <provider>:<owner/repo>`.
+2. **A directory with code** (this project; `init` could not recognise the app here — run `npx layero@latest deploy --dry-run --json` and read `hint`) —
+   `npx layero@latest deploy --json`. The CLI packs the directory, the
+   platform builds it. No git repository is needed for this path.
+3. **A site already on Layero** — `npx layero@latest diagnose`, `logs`,
+   `rollback`, `domains`, `env`, `envs list`, or the MCP server
+   `https://mcp.layero.ru/mcp`.
+
+### Deploy from this directory
 
 ```bash
-cd vite-react        # or nextjs / astro / static-html
-npx layero@latest deploy
+npx layero@latest deploy --dry-run --json   # how the platform will build it; uploads nothing
+npx layero@latest deploy --json
 ```
 
-No git repository or GitHub connection is required — Layero packs and uploads
-the local directory directly and builds it on the platform.
+`--dry-run` needs no login. If its `confident` is `false`, follow its
+`hint` / `next_action` (app in a subfolder → `--root <dir>`, frontend +
+backend → `layero.json` with both halves, custom build → `"framework":
+"generic"`) before the first deploy.
 
-| Folder | Stack | Detected as |
-|---|---|---|
-| `vite-react/` | Vite + React, SPA | `vite` |
-| `nextjs/` | Next.js, App Router | `nextjs` |
-| `astro/` | Astro, static | `astro` |
-| `static-html/` | plain HTML, no build step | `static` |
+Not logged in? The command starts the browser device flow itself and prints
+`{"event":"auth_required","url":"…","user_code":"…"}` — show `url` as a
+clickable link and keep waiting; the CLI polls every 2 s. No localhost
+callback: the browser may be on another machine. In CI use
+`LAYERO_TOKEN=… npx layero@latest deploy --project <slug> --json --yes`.
+No account at all? `npx layero@latest deploy --claim` publishes to a
+temporary project for 1 hour and prints a `claim_url` for a human to
+take it over.
 
-Framework, build command and output directory are auto-detected; you do not
-need to pass `--type` unless the detection is wrong.
+Key JSON events: `detected` (framework, `confident`, `hint`), `project_created` /
+`project_linked`, `build_log` (forward only lines with errors),
+`claimable` (`claim_url`, `expires_at`), `ready` — `url` is the live
+site, already answering (`edge_ready: true`): show it as-is and stop;
+`dashboard_url` is the panel, not the site. `error` — follow
+`next_action` verbatim.
 
-### First-time auth (one-click device flow)
+Exit codes: 0 ok · 2 auth (`auth_required`, `auth_expired`, `auth_timeout`) ·
+3 not found (`project_unknown`, `project_not_found`) · 4 invalid input
+(`invalid_type`, `prebuilt_no_dir`, `branch_unsupported`) · 5 remote
+(`deploy_failed`, `internal`). Codes `not_logged_in`, `deploy_error`,
+`deploy_timed_out` do not exist — do not branch on them.
 
-If you are not logged in yet, `deploy` (or `login`) starts the browser device
-flow automatically and emits a JSON line:
+### Rules
 
-```json
-{"event":"auth_required","url":"https://app.layero.ru/cli?code=ABCD-1234","user_code":"ABCD-1234"}
-```
+- Re-running `deploy` is safe and reuses the project; no commit needed.
+- A plain `deploy` of a CLI project **replaces the live site** at
+  `ready.url`: direct uploads auto-promote. `--branch` is refused
+  (`branch_unsupported`) — isolated previews come from pushing a branch of
+  a connected repository, nothing else.
+- Already built locally? `npx layero@latest deploy --prebuilt <dir>`.
+- Never `git init` just to deploy, never `npm install -g layero`, never
+  build the site address from a template — only `ready.url`.
 
-Render the `url` as a clickable link in chat. The user opens it, signs in
-(GitHub or Yandex — Layero creates the account automatically on first OAuth),
-approves access, and the CLI's poll loop picks up the token within about two
-seconds. No localhost server is involved, so the browser can be on a different
-machine than the CLI.
+### Layero docs problems
 
-### JSON-lines events
-
-Inside an agent (`CURSOR_AGENT`, `CLAUDECODE`, or any non-TTY stdout) the CLI
-switches to JSON lines automatically. The events that matter:
-
-| event | meaning |
-|---|---|
-| `auth_required` | render `url` as a link, keep waiting |
-| `detected` | framework auto-detection result |
-| `project_created` / `project_linked` | project bound to this directory |
-| `build_log` | forward only if it contains errors |
-| `ready` | `url` = the live public site (show it and stop) |
-| `error` | follow the `next_action` field verbatim |
-
-### Re-deploys and production
-
-A plain `npx layero deploy` of a CLI project **publishes to the apex** — direct
-uploads auto-promote, so you do not need `--prod` or a separate `promote` step.
-It is safe to run repeatedly; each run replaces what the apex serves.
-
-There is no way to publish without replacing the live site from the CLI:
-`--branch` is accepted and **silently ignored** — archive uploads are always
-filed under the reserved `cli` environment. If the user wants a version "just to
-look at" that leaves the live address alone, that needs a connected repository
-and a push to a branch.
-
-Take the address from the `ready` event's `url` field as it comes — never build
-the hostname from a template. Project addresses live in the `layero.app` zone,
-and organizations that have not migrated yet still use the older
-`<org>-<project>.layero.ru` scheme.
-
-### If the user has no code yet
-
-This CLI deploys a project that already exists. If the user wants a landing page
-built from scratch, Layero runs a remote MCP server for that —
-`https://mcp.layero.ru/mcp` (Streamable HTTP), registered as `ru.layero/layero`
-in the official MCP registry. It builds the page from a short brief and deploys
-it. See https://docs.layero.ru/en/plugin/intro
-
-Full reference: https://docs.layero.ru/en/cli/agents
+If https://docs.layero.ru was wrong, outdated, or did not have what you
+needed for this project — including when you then found the answer in the
+CLI's source code or by trial — say so at the end of your reply and offer the
+user a short report to Layero (page, quote, problem, the command and what it
+returned). Send it only if they agree: MCP tool `report_docs_issue`, or
+`POST https://api.layero.ru/public/docs-feedback` — no sign-in, no code or
+data from this project. Rules: https://docs.layero.ru/agents/feedback.md
 <!-- layero:end -->
 
 <!-- Выше — managed-блок для агентов пользователя, его переписывает CLI Layero.

@@ -9,7 +9,7 @@ npm run dev        # локально: http://localhost:5173
 npx layero@latest deploy   # деплой на Layero → публичный URL
 ```
 
-`npx layero deploy` упакует папку, соберёт проект на стороне платформы и выдаст
-URL вида `https://<org>-<project>.layero.ru`. Git не требуется.
+`npx layero@latest deploy` упакует папку, соберёт проект на стороне платформы и
+выдаст адрес вида `https://<проект>.layero.app`. Git не требуется.
 
 Подробнее: <https://docs.layero.ru> · npm: <https://www.npmjs.com/package/layero>

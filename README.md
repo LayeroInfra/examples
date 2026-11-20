@@ -3,7 +3,7 @@
 [![Deploy examples](https://github.com/LayeroInfra/examples/actions/workflows/deploy-examples.yml/badge.svg)](https://github.com/LayeroInfra/examples/actions/workflows/deploy-examples.yml)
 
 > **Layero** — российская платформа хостинга и деплоя фронтенд-приложений.
-> Деплой одной командой `npx layero deploy`, серверы и CDN в России,
+> Деплой одной командой `npx layero@latest deploy`, серверы и CDN в России,
 > поддержка **Next.js / Vite / Astro / SvelteKit / Nuxt** и деплой прямо
 > из AI-агентов (**Cursor, Claude Code**).
 
@@ -40,12 +40,11 @@ cd vite-react        # или nextjs / astro / static-html / storage-shelf
 npx layero@latest deploy
 ```
 
-В первый раз CLI попросит войти (GitHub или Яндекс — аккаунт создаётся автоматически),
-после чего напечатает публичный адрес. Берите его из вывода как есть: адреса живут
-в зоне `layero.app`, а организации, которые ещё не переехали, остаются на старой
-схеме `<org>-<project>.layero.ru` — собранный по шаблону адрес будет неверным.
-Git и заранее настроенный CI не нужны — `npx layero deploy` упаковывает локальную
-папку и собирает проект на стороне платформы.
+В первый раз CLI попросит войти (кодом из письма или через Яндекс ID — аккаунт
+создаётся автоматически), после чего напечатает публичный адрес вида
+`<проект>.layero.app`. Берите его из вывода как есть, а не собирайте по шаблону.
+Git и заранее настроенный CI не нужны — `npx layero@latest deploy` упаковывает
+локальную папку и собирает проект на стороне платформы.
 
 Подробнее про CLI и деплой из AI-агентов: <https://docs.layero.ru>.
 
