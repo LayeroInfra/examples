@@ -2,10 +2,12 @@
 
 [![Deploy examples](https://github.com/LayeroInfra/examples/actions/workflows/deploy-examples.yml/badge.svg)](https://github.com/LayeroInfra/examples/actions/workflows/deploy-examples.yml)
 
-> **Layero** — российская платформа хостинга и деплоя фронтенд-приложений.
-> Деплой одной командой `npx layero@latest deploy`, серверы и CDN в России,
-> поддержка **Next.js / Vite / Astro / SvelteKit / Nuxt** и деплой прямо
-> из AI-агентов (**Cursor, Claude Code**).
+> **Layero** — российская платформа хостинга и деплоя сайтов и приложений.
+> Деплой одной командой `npx layero@latest deploy`, серверы в России,
+> **Next.js / Vite / Astro / SvelteKit / Nuxt**, бэкенды на **Node.js и Python**
+> и **свой Dockerfile** на любом языке. Приложение засыпает при простое или
+> работает без перерывов в режиме **«Всегда включено»** — для ботов и воркеров.
+> Деплой прямо из AI-агентов (**Cursor, Claude Code**).
 
 🌐 **Сайт:** <https://layero.ru>  ·  📚 **Документация:** <https://docs.layero.ru>  ·  📦 **npm:** <https://www.npmjs.com/package/layero>  ·  🧩 **Плагин для Claude Code:** <https://github.com/LayeroInfra/layero-agents>
 
@@ -19,6 +21,8 @@
 | Plain HTML | статика без сборки | [`static-html/`](./static-html) | [static-html-example.layero.app](https://static-html-example.layero.app/) |
 | **Полка** — файлы | Vite + React, **Layero Storage** | [`storage-shelf/`](./storage-shelf) | [storage-shelf.layero.app](https://storage-shelf.layero.app/) |
 | **Большая игра** — квиз | HTML без сборки, **Layero Data API** | [`quiz-bigshow/`](./quiz-bigshow) | [quiz-bigshow.layero.app](https://quiz-bigshow.layero.app/) |
+| **Layero Uptime** — монитор сайтов | Go, свой Dockerfile, Postgres, **«Всегда включено»** | [отдельный репозиторий](https://github.com/LayeroInfra/layero-uptime) | [uptime.layero.app](https://uptime.layero.app/) |
+| **Layero Inbox** — обратная связь и заявки | Postgres, **Data API**, вход, файлы | [отдельный репозиторий](https://github.com/LayeroInfra/layero-inbox) | [inbox.layero.app](https://inbox.layero.app/) |
 
 Все сайты выше — не скриншоты и не макеты: они собираются и публикуются из
 этого репозитория, нашим же
@@ -32,6 +36,12 @@
 видят вопрос одновременно, счёт считает база. Бэкенда нет вовсе — только
 функции в базе и один `index.html`. Она отвечает на вопрос, который задают
 чаще всего: можно ли на Data API сделать что-то живое, а не карточки товаров.
+
+**Layero Uptime** — противоположный случай: процесс на Go, который работает
+без посетителей. Раз в минуту проверяет адреса и пишет в Телеграм, когда сайт
+падает. Показывает, зачем нужен режим «Всегда включено» и как задеплоить
+свой Dockerfile. Разбор по шагам — в
+[документации](https://docs.layero.ru/runtime/example-uptime).
 
 ## Деплой любого примера
 
